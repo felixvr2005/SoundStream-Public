@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Álbum en SoundStream</title>
+<meta name="description" content="Abre este álbum completo en SoundStream para reproducirlo en Hi-Fi o guardarlo en tu biblioteca.">
+<meta name="theme-color" content="#070a14">
+<meta property="og:type" content="music.album">
+<meta property="og:site_name" content="SoundStream">
+<meta property="og:title" content="Álbum en SoundStream">
+<meta property="og:description" content="Escucha el álbum completo en SoundStream.">
+<meta property="og:image" content="https://felixvr2005.github.io/SoundStream-Public/logo.png">
+<meta property="og:image:width" content="512">
+<meta property="og:image:height" content="512">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://felixvr2005.github.io/SoundStream-Public/logo.png">
+<link rel="icon" type="image/png" href="../favicon.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>
+  :root { color-scheme: dark; --bg: #070a14; --glass: rgba(20, 24, 38, 0.56); --border: rgba(255, 255, 255, 0.18); --text: #ffffff; --muted: rgba(235, 240, 255, 0.72); }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { min-height: 100dvh; display: grid; place-items: center; padding: max(20px, env(safe-area-inset-top)) 18px max(24px, env(safe-area-inset-bottom)); font: 16px/1.42 -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); overflow-x: hidden; }
+  #bg { position: fixed; inset: -48px; background-size: cover; background-position: center; background-image: radial-gradient(560px circle at 25% 20%, rgba(250, 45, 72, 0.28), transparent 55%), radial-gradient(560px circle at 80% 80%, rgba(94, 92, 230, 0.28), transparent 55%); filter: blur(52px) brightness(0.46) saturate(1.38); transform: scale(1.12); z-index: -1; }
+  .card { position: relative; width: min(410px, 100%); padding: 20px 20px 22px; border-radius: 30px; background: linear-gradient(160deg, rgba(255, 255, 255, 0.11), var(--glass)); border: 1px solid var(--border); backdrop-filter: blur(28px) saturate(1.45); -webkit-backdrop-filter: blur(28px) saturate(1.45); box-shadow: 0 32px 84px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.24); text-align: center; }
+  .top-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .brand-pill { display: inline-flex; align-items: center; gap: 8px; padding: 5px 11px 5px 6px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.14); text-decoration: none; color: #fff; font-size: 12px; font-weight: 700; }
+  .brand-pill img { width: 22px; height: 22px; border-radius: 6px; object-fit: cover; }
+  .meta-badge { font-size: 11px; font-weight: 700; color: rgba(255, 255, 255, 0.85); padding: 5px 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.14); }
+  .art-frame { position: relative; width: 100%; aspect-ratio: 1; border-radius: 20px; overflow: hidden; background: #141824; border: 1px solid rgba(255, 255, 255, 0.14); box-shadow: 0 18px 44px rgba(0, 0, 0, 0.52); }
+  .art { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .art.crop-43 { transform: scale(1.345); }
+  h1 { font-size: 22px; margin-top: 18px; font-weight: 800; letter-spacing: -0.4px; line-height: 1.2; word-break: break-word; }
+  p.artist { color: var(--muted); margin-top: 5px; font-size: 15px; font-weight: 500; }
+  .stack { display: flex; flex-direction: column; gap: 10px; margin-top: 20px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 14px 16px; border-radius: 999px; font-weight: 750; text-decoration: none; font-size: 15px; cursor: pointer; border: none; font-family: inherit; transition: transform 0.15s ease; }
+  .btn:active { transform: scale(0.98); }
+  .primary { background: #ffffff; color: #080a10; box-shadow: 0 10px 26px rgba(255, 255, 255, 0.16); }
+  .secondary { background: rgba(255, 255, 255, 0.10); color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.18); }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .btn-compact { padding: 11px 12px; font-size: 13.5px; border-radius: 16px; background: rgba(255, 255, 255, 0.08); color: rgba(255, 255, 255, 0.92); border: 1px solid rgba(255, 255, 255, 0.14); }
+  .status-msg { min-height: 18px; margin-top: 10px; font-size: 12px; color: #6ee7b7; font-weight: 600; }
+  .footer-note { margin-top: 10px; font-size: 11.5px; color: rgba(255, 255, 255, 0.44); letter-spacing: 0.3px; }
+</style>
+</head>
+<body>
+<div id="bg"></div>
+<main class="card">
+  <div class="top-bar">
+    <a class="brand-pill" href="../" aria-label="Ir a SoundStream">
+      <img src="../logo.png" alt="SoundStream">
+      <span>SoundStream</span>
+    </a>
+    <span class="meta-badge" id="yearBadge">ÁLBUM</span>
+  </div>
+  <div class="art-frame">
+    <img class="art" id="art" alt="Portada del álbum" src="../logo.png">
+  </div>
+  <h1 id="title">Álbum</h1>
+  <p class="artist" id="artist"></p>
+  <div class="stack">
+    <a class="btn primary" id="open" href="#">Abrir álbum en SoundStream</a>
+    <a class="btn secondary" id="web" href="https://music.youtube.com" rel="noopener noreferrer">Abrir en YouTube Music</a>
+    <div class="row">
+      <button class="btn btn-compact" id="shareBtn" type="button">Compartir</button>
+      <button class="btn btn-compact" id="copyBtn" type="button">Copiar enlace</button>
+    </div>
+  </div>
+  <div class="status-msg" id="statusMsg" role="status" aria-live="polite"></div>
+  <div class="footer-note">SOUNDSTREAM · VISTA DE ÁLBUM</div>
+</main>
+<script>
+  const q = new URLSearchParams(location.search);
+  const title = (q.get('title') || 'Álbum').trim().slice(0, 180);
+  const artist = (q.get('artist') || 'Artista').trim().slice(0, 160);
+  const year = (q.get('year') || '').trim().slice(0, 8);
+  const browseId = (q.get('id') || '').trim();
+
+  document.getElementById('title').textContent = title;
+  document.getElementById('artist').textContent = artist;
+  document.title = `${title} · ${artist} — SoundStream`;
+  if (/^\d{4}$/.test(year)) {
+    document.getElementById('yearBadge').textContent = `ÁLBUM · ${year}`;
+  }
+
+  const artEl = document.getElementById('art');
+  const bgEl = document.getElementById('bg');
+  const allowedArt = ['i.ytimg.com', 'img.youtube.com', 'lh3.googleusercontent.com', 'i.scdn.co', 'yt3.ggpht.com'];
+  const isAllowedArtHost = (host) => allowedArt.includes(host) || /^is\d+-ssl\.mzstatic\.com$/i.test(host);
+  const letterboxRegex = /i\.ytimg\.com\/vi(_webp)?\/[^/]+\/(hqdefault|sddefault|default|0)\.(jpg|webp)/i;
+
+  try {
+    const rawArt = q.get('artwork') || '';
+    if (rawArt) {
+      const artUrl = new URL(rawArt);
+      if (artUrl.protocol === 'https:' && isAllowedArtHost(artUrl.hostname)) {
+        artEl.src = artUrl.href;
+        bgEl.style.backgroundImage = `url("${artUrl.href.replace(/"/g, '')}")`;
+        if (letterboxRegex.test(artUrl.href)) artEl.classList.add('crop-43');
+      }
+    }
+  } catch (_) {}
+
+  artEl.addEventListener('error', () => {
+    artEl.classList.remove('crop-43');
+    artEl.src = '../logo.png';
+  });
+
+  const webUrl = /^MPREb[A-Za-z0-9_-]{8,}$/.test(browseId)
+    ? `https://music.youtube.com/browse/${browseId}`
+    : `https://music.youtube.com/search?q=${encodeURIComponent(`${artist} ${title}`.trim())}`;
+  document.getElementById('web').href = webUrl;
+
+  const deepUrl = `soundstream://album?${q.toString()}`;
+  document.getElementById('open').href = deepUrl;
+
+  const statusMsg = document.getElementById('statusMsg');
+  let statusTimer;
+  function flashStatus(msg) {
+    statusMsg.textContent = msg;
+    clearTimeout(statusTimer);
+    statusTimer = setTimeout(() => { statusMsg.textContent = ''; }, 2600);
+  }
+  async function copyCurrentUrl() {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(location.href);
+        flashStatus('Enlace copiado al portapapeles');
+        return true;
+      }
+    } catch (_) {}
+    flashStatus('Copia el enlace desde la barra del navegador');
+    return false;
+  }
+  document.getElementById('copyBtn').addEventListener('click', copyCurrentUrl);
+  document.getElementById('shareBtn').addEventListener('click', async () => {
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: `${title} — ${artist}`, text: `Escucha el álbum "${title}" de ${artist} en SoundStream`, url: location.href });
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+    await copyCurrentUrl();
+  });
+
+  if (/iPhone|iPad|Android/i.test(navigator.userAgent) && !q.get('noauto')) {
+    setTimeout(() => { location.href = deepUrl; }, 380);
+  }
+</script>
+</body>
+</html>

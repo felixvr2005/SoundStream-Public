@@ -305,6 +305,7 @@
   const artEl = document.getElementById('art');
   const bgEl = document.getElementById('bg');
   const allowedArt = ['i.ytimg.com', 'img.youtube.com', 'lh3.googleusercontent.com', 'i.scdn.co', 'yt3.ggpht.com'];
+  const isAllowedArtHost = (host) => allowedArt.includes(host) || /^is\d+-ssl\.mzstatic\.com$/i.test(host);
   const letterboxRegex = /i\.ytimg\.com\/vi(_webp)?\/[^/]+\/(hqdefault|sddefault|default|0)\.(jpg|webp)/i;
 
   function applyCover(url) {
@@ -322,7 +323,7 @@
     const rawArt = q.get('artwork') || '';
     if (rawArt) {
       const artUrl = new URL(rawArt);
-      if (artUrl.protocol === 'https:' && allowedArt.includes(artUrl.hostname)) {
+      if (artUrl.protocol === 'https:' && isAllowedArtHost(artUrl.hostname)) {
         hasCustomArtwork = true;
         applyCover(artUrl.href);
       }
