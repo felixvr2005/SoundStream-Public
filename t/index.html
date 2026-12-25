@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Escuchar en SoundStream</title>
+<meta name="theme-color" content="#0b0b10">
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; margin: 0; }
+  body { min-height: 100dvh; display: grid; place-items: center; padding: 24px;
+         font: 16px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+         background: #0b0b10; color: #fff; overflow: hidden; }
+  #bg { position: fixed; inset: -40px; background-size: cover; background-position: center;
+        filter: blur(48px) brightness(.45) saturate(1.3); transform: scale(1.1); }
+  .card { position: relative; width: min(380px, 100%); padding: 22px; border-radius: 28px; text-align: center;
+          background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.18);
+          backdrop-filter: blur(24px) saturate(1.4); -webkit-backdrop-filter: blur(24px) saturate(1.4);
+          box-shadow: 0 30px 80px rgba(0,0,0,.55); }
+  .art { width: 100%; aspect-ratio: 1; border-radius: 18px; object-fit: cover; background: #222;
+         box-shadow: 0 16px 40px rgba(0,0,0,.5); }
+  h1 { font-size: 24px; margin-top: 18px; font-weight: 800; letter-spacing: -.3px; }
+  p.artist { color: rgba(255,255,255,.72); margin-top: 4px; font-size: 16px; }
+  .btn { display: block; margin-top: 14px; padding: 15px; border-radius: 999px; font-weight: 800;
+         text-decoration: none; font-size: 16px; }
+  .primary { background: #fff; color: #000; margin-top: 22px; }
+  .secondary { background: rgba(255,255,255,.12); color: #fff; border: 1px solid rgba(255,255,255,.2); }
+  .brand { margin-top: 18px; font-size: 12px; color: rgba(255,255,255,.5); letter-spacing: .4px; }
+</style>
+</head>
+<body>
+<div id="bg"></div>
+<main class="card">
+  <img class="art" id="art" alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=">
+  <h1 id="title">Canción compartida</h1>
+  <p class="artist" id="artist"></p>
+  <a class="btn primary" id="open" href="#">Abrir en SoundStream</a>
+  <a class="btn secondary" id="web" href="https://music.youtube.com" rel="noopener">Escuchar en YouTube Music</a>
+  <div class="brand">SOUNDSTREAM</div>
+</main>
+<script>
+  // Every value from the URL is untrusted: only ever set as text or validated URLs.
+  const q = new URLSearchParams(location.search);
+  const title = (q.get('title') || 'Canción compartida').slice(0, 200);
+  const artist = (q.get('artist') || '').slice(0, 200);
+  document.getElementById('title').textContent = title;
+  document.getElementById('artist').textContent = artist;
+  document.title = artist ? `${title} · ${artist} — SoundStream` : `${title} — SoundStream`;
+
+  const allowedArt = ['i.ytimg.com', 'img.youtube.com', 'lh3.googleusercontent.com', 'i.scdn.co', 'yt3.ggpht.com'];
+  try {
+    const art = new URL(q.get('artwork') || '');
+    if (art.protocol === 'https:' && allowedArt.includes(art.hostname)) {
+      document.getElementById('art').src = art.href;
+      document.getElementById('bg').style.backgroundImage = `url("${art.href.replace(/"/g, '')}")`;
+    }
+  } catch (_) {}
+
+  const id = q.get('id') || '';
+  const m = /^yt_([A-Za-z0-9_-]{11})$/.exec(id);
+  const web = m ? `https://music.youtube.com/watch?v=${m[1]}`
+                : `https://music.youtube.com/search?q=${encodeURIComponent(`${artist} ${title}`.trim())}`;
+  document.getElementById('web').href = web;
+
+  const deep = `soundstream://track?${q.toString()}`;
+  document.getElementById('open').href = deep;
+  // Phones: try the app straight away; if it isn't installed the page simply stays.
+  if (/iPhone|iPad|Android/i.test(navigator.userAgent)) setTimeout(() => { location.href = deep; }, 350);
+</script>
+</body>
+</html>
